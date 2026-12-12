@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Fiche site commune depuis Nova Store : `POST /api/public/sites/sync` suit le contrat commun (`src/lib/fiche-site.ts`, signature avec la clé du mois, et non plus la clé brute). Colonnes supplémentaires à ajouter par Lovable : docs/lovable/fiche-site-commune.md.
