@@ -8,7 +8,8 @@
  *  - sinon, site historique de même nom (créé avant le Store) → son identifiant est remplacé par celui
  *    du Store avec tout son historique (fonction SQL remapper_site) ; si la fonction n'existe pas encore,
  *    le site est mis à jour sur place et signalé « identifiant à unifier » ;
- *  - sinon création avec l'identifiant du Store (une suppression d'un site inconnu est ignorée) ;
+ *  - sinon création avec l'identifiant du Store, seulement si l'application est ouverte au site
+ *    (une suppression d'un site inconnu est ignorée) ;
  *  - une valeur vide n'efface jamais ; une colonne facultative absente de la base est ignorée.
  */
 import { champsAEcrire, type BilanFiche, type FicheSite } from "@/lib/fiche-site";
@@ -17,6 +18,8 @@ type Sb = any;
 type Champ = "nom" | "adresse" | "code_postal" | "ville" | "email_accueil" | "logo_url" | "actif";
 
 export type ConfigReception = {
+  /** Code de l'application dans le Store : un site n'est créé que s'il lui est ouvert. */
+  code: string;
   /** Colonne locale de chaque champ de la fiche (null : l'application ne l'a pas). */
   colonnes: Partial<Record<Champ, string | null>>;
   /** Colonnes qui peuvent ne pas encore exister en base (ajout de schéma en attente). */
@@ -76,8 +79,8 @@ export async function recevoirFiches(sb: Sb, fiches: FicheSite[], config: Config
         bilan.push({ id: f.id, resultat: f.supprime ? "archive" : "mis_a_jour", ...(note ? { raison: note } : {}) });
         continue;
       }
-      if (f.supprime) {
-        bilan.push({ id: f.id, resultat: "ignore", raison: "site inconnu" });
+      if (f.supprime || !f.applications.includes(config.code)) {
+        bilan.push({ id: f.id, resultat: "ignore", raison: f.supprime ? "site inconnu" : "application non ouverte au site" });
         continue;
       }
       const { error } = await ecrire((c) => sb.from("sites").insert({ id: f.id, ...(config.aLaCreation ?? {}), ...c }), champs, fac);
@@ -112,6 +115,8 @@ export async function routeFicheSite(request: Request, config: ConfigReception):
   if (!fiches) return new Response("Données invalides", { status: 400 });
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const bilan = await recevoirFiches(supabaseAdmin, fiches, config);
-  const echecs = bilan.filter((b) => b.resultat === "ignore" && b.raison !== "site inconnu");
+  const echecs = bilan.filter(
+    (b) => b.resultat === "ignore" && b.raison !== "site inconnu" && b.raison !== "application non ouverte au site",
+  );
   return Response.json({ ok: echecs.length === 0, bilan }, { status: echecs.length === fiches.length ? 500 : 200 });
 }

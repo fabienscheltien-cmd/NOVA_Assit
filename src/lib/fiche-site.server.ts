@@ -6,6 +6,7 @@
 import type { ConfigReception } from "@/lib/fiche-site.reception";
 
 export const CONFIG_FICHE_SITE: ConfigReception = {
+  code: "assist",
   colonnes: {
     nom: "nom",
     adresse: "adresse",
