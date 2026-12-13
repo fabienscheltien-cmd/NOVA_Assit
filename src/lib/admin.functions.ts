@@ -134,7 +134,7 @@ export const analyserIncoherences = createServerFn({ method: "POST" })
           type: a.type,
           titre: a.titre,
           description: a.description,
-          sources: a.sources as unknown as Json,
+          sources: a.sources as unknown as NonNullable<Json>,
         })),
       );
       if (error) throw new Error("Enregistrement des alertes impossible.");
@@ -220,7 +220,7 @@ export const genererFiches = createServerFn({ method: "POST" })
           ordre: i,
           titre: f.titre,
           quand: f.quand,
-          etapes: f.etapes as unknown as Json,
+          etapes: f.etapes as unknown as NonNullable<Json>,
           page: f.page,
         })),
       );
@@ -249,7 +249,7 @@ export const modifierFiche = createServerFn({ method: "POST" })
       .update({
         titre: data.titre,
         quand: data.quand || null,
-        etapes: data.etapes as unknown as Json,
+        etapes: data.etapes as unknown as NonNullable<Json>,
         statut: data.statut,
         validee_at: data.statut === "validee" ? new Date().toISOString() : null,
       })

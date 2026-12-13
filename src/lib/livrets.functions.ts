@@ -171,7 +171,7 @@ export const publierLivret = createServerFn({ method: "POST" })
       livret_id: livret.id,
       numero: pg.numero,
       titre: pg.titre,
-      contenu: pg.blocs as unknown as Json,
+      contenu: pg.blocs as unknown as NonNullable<Json>,
       texte_brut: b.texteBrut(pg.blocs as Bloc[]),
     }));
     await context.supabase.from("livret_pages").delete().eq("livret_id", livret.id);
