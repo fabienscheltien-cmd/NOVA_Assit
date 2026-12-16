@@ -14,3 +14,6 @@
 - [x] Adresse de réception signée POST /api/public/sites/sync (tests inclus).
 - [x] « Créer un site » retiré de Sites et comptes.
 - [ ] Côté Nova Store : envoyer chaque site créé/modifié — à faire dans le projet Nova Store.
+
+# Favicon
+- [ ] Mettre le favicon à la couleur d’Assist.
