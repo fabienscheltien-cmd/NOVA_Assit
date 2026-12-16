@@ -16,4 +16,4 @@
 - [ ] Côté Nova Store : envoyer chaque site créé/modifié — à faire dans le projet Nova Store.
 
 # Favicon
-- [ ] Mettre le favicon à la couleur d’Assist.
+- [x] Mettre le logo du favicon en blanc, à la couleur d’Assist.
